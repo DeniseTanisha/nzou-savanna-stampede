@@ -81,6 +81,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
   #pauseBtn{left:50%;bottom:5%;transform:translateX(-50%);width:44px;height:44px}
   .ov p{font-size:13px}.ov h1{font-size:clamp(24px,7vh,40px)}
 }
+.howhead,.ctrls,#tagline{display:none}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:6.6em;padding:8px 10px;border-radius:12px;font:16px/1 'Lilita One',sans-serif;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3);white-space:nowrap}
+.cj{background:var(--blue)}.cc{background:var(--accent)}.cr{background:#c2721f}.cs{background:#7a3fb0}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.95),0 5px 0 rgba(0,0,0,.3)}50%{box-shadow:0 0 0 14px rgba(255,210,63,0),0 5px 0 rgba(0,0,0,.3)}}
+.hint{animation:glow .7s infinite;outline:4px solid #ffd23f;outline-offset:2px}
+.pad button{position:relative}
+.new::after{content:'NEW';position:absolute;top:-10px;right:-6px;background:#ffd23f;color:#2a1608;font:12px/1 'Lilita One',sans-serif;padding:4px 7px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+@media (pointer:coarse),(max-width:700px){
+  .ov{position:fixed;inset:0;z-index:50;justify-content:safe center;gap:14px;padding:calc(26px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#3b1f4a 0%,#8c2f3a 30%,#c8432a 60%,#e8743a 100%)}
+  .ov::before{content:"";position:fixed;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,var(--accent) 0 24px,var(--gold) 24px 48px,var(--blue) 48px 72px,#fff 72px 84px,var(--green) 84px 108px,#1b1b1b 108px 116px)}
+  .ov h1{font-size:clamp(36px,11vw,58px);order:0}
+  .ov h2{font-size:clamp(30px,9vw,46px)}
+  .ov p{font-size:16px}
+  #howTo,#startKeys{display:none}
+  #tagline{display:block;order:1;font-size:17px}
+  #startOv .row{order:2;width:min(460px,100%)}
+  #startOv .row .btn{flex:1 1 140px;min-height:58px;font-size:clamp(19px,5.5vw,24px);padding:14px 16px;white-space:nowrap}
+  .chip{width:7.4em}
+  .howhead{display:block;order:3;margin:10px 0 0;font:24px/1 'Lilita One',sans-serif;color:var(--gold)}
+  .legend{display:grid!important;order:4;grid-template-columns:repeat(3,minmax(0,1fr));width:min(460px,100%)}
+  .legend figcaption{font-size:13px}
+  .ctrls{display:grid;order:5;gap:10px;width:min(460px,100%);text-align:left}
+  .ctrls>div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:rgba(255,246,224,.12);border-radius:14px;padding:10px 12px;font-weight:700;font-size:15px;line-height:1.3}
+  .ctrls .hintline{text-align:center;font-size:15px;margin-top:4px}
+  .board{width:min(420px,100%)}
+  #nameIn{width:100%}
+}
+@media (pointer:coarse) and (orientation:landscape){.legend{grid-template-columns:repeat(6,minmax(0,1fr));width:min(760px,100%)}.ctrls{width:min(760px,100%);grid-template-columns:1fr 1fr}.ctrls .hintline{grid-column:1/-1}#startOv .row{width:min(520px,100%)}}
+@media (pointer:coarse) and (orientation:portrait){.wrap{padding:10px 8px 20px}.stage{border-radius:12px;box-shadow:0 0 0 3px #2a1608,0 0 0 6px var(--gold)}.pad{margin-top:16px}#pauseBtn{width:38px;height:38px;font-size:15px;left:8px;bottom:8px;border-width:2px}.pad button{min-height:96px;font-size:22px;border-radius:20px}}
 .tip{text-align:center;margin:14px 0 0;font-weight:700;font-size:14px;opacity:.8}
 </style>
 <div class="beads"></div>
@@ -90,7 +119,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
     <canvas id="game" tabindex="0" aria-label="Nzou's Savanna Stampede game"></canvas>
     <div class="ov" id="startOv">
       <h1>Nzou's Savanna Stampede</h1>
+      <p id="tagline">Help Nzou stop the poachers, free the animals and beat the bosses! 🐘</p>
       <p id="howTo">How to play: jump rocks, snakes and tourists (hold jump to go higher). CHARGE ➡ to smash poacher trucks and free animals. Beat each level's boss by ROLLING into it, and win Nzou a new outfit!</p>
+      <h3 class="howhead">How to play</h3>
       <div class="legend">
         <figure><canvas id="lgRock" width="200" height="140"></canvas><figcaption><b>Jump</b> rocks</figcaption></figure>
         <figure><canvas id="lgSnake" width="200" height="140"></canvas><figcaption><b>Jump</b> snakes</figcaption></figure>
@@ -98,6 +129,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
         <figure><canvas id="lgTour" width="200" height="140"></canvas><figcaption><b>Jump</b> tourists</figcaption></figure>
         <figure><canvas id="lgCage" width="200" height="140"></canvas><figcaption><b>Charge</b> cages</figcaption></figure>
         <figure><canvas id="lgFruit" width="200" height="140"></canvas><figcaption><b>Grab</b> fruit</figcaption></figure>
+      </div>
+      <div class="ctrls">
+        <div><span class="chip cj">⬆ JUMP</span><span>Tap to hop over rocks, snakes and tourists. <b>Hold</b> to leap higher.</span></div>
+        <div><span class="chip cc">💥 CHARGE</span><span>Smash poacher trucks and break open cages to free animals.</span></div>
+        <div><span class="chip cr">🌀 ROLL</span><span>In boss fights, Charge becomes Roll. Roll into the boss!</span></div>
+        <div><span class="chip cs">⬇ SMASH</span><span>Unlocks on Level 3. Jump, then tap Smash to crash down.</span></div>
+        <p class="hintline">✨ The button you need next will <b>glow</b>. 📱 Turn your phone sideways for the biggest game!</p>
       </div>
       <div class="row"><button class="btn" id="startBtn">Start</button><button class="btn alt" id="boardBtn">🏆 Leaderboard</button></div>
       <p class="keys" id="startKeys">Space or ⬆ Up arrow = jump &nbsp;•&nbsp; ➡ Right arrow = charge &nbsp;•&nbsp; ⬇ Down = smash (from level 3) &nbsp;•&nbsp; P = pause</p>
@@ -130,8 +168,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
   </div>
   <div class="pad">
     <button id="jumpBtn" aria-label="Jump">⬆ Jump</button>
-    <button id="chargeBtn" aria-label="Charge">Charge! 💥</button>
     <button id="smashBtn" aria-label="Smash down" hidden>⬇ Smash</button>
+    <button id="chargeBtn" aria-label="Charge">💥 Charge</button>
   </div>
   <p class="tip" id="tip">Click inside the game first, then use your keyboard, or tap the big buttons. Tap jump for a hop, hold it for a big leap.</p>
 </div>
@@ -139,6 +177,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 <script>
 {
 const $=id=>document.getElementById(id);
+const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const TL=s=>isTouch?s.replace('JUMP! ⬆','Tap JUMP!').replace('JUMP ⬆','tap JUMP!').replace('CHARGE to free! ➡','Tap CHARGE to free!').replace('CHARGE! ➡','Tap CHARGE!'):s;
 const cv=$('game');let ctx=cv.getContext('2d');
 const W=960,H=540,GY=452,NX=280,GRAV=1700;
 const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
@@ -228,7 +268,7 @@ function make(k,extra){const o=Object.assign({k,x:W+40,y:GY,v:lvl},DEF[k],extra|
 
 /* ---------- game flow ---------- */
 function reset(){t=0;lvl=0;lvlT=0;speed=270;score=0;lives=3;freed=0;levelFreed=0;obs=[];parts=[];texts=[];runners=[];herd=[];hist=[];spawnT=1.3;shake=0;banner=null;hinted=false;
-  chatT=3;flash=0;phase='run';boss=null;outfits=[];prizeT=0;pw=[];$('smashBtn').hidden=$('tSmash').hidden=true;queue=LV[0].intro.slice();Object.assign(nz,{x:NX,y:GY,vy:0,ground:true,charge:0,cool:0,hurt:0,roll:0,ang:0,slam:false,scool:0})}
+  chatT=3;flash=0;phase='run';boss=null;outfits=[];prizeT=0;pw=[];$('smashBtn').hidden=$('tSmash').hidden=true;$('smashBtn').classList.remove('new');$('tSmash').classList.remove('new');setRoll(false);queue=LV[0].intro.slice();Object.assign(nz,{x:NX,y:GY,vy:0,ground:true,charge:0,cool:0,hurt:0,roll:0,ang:0,slam:false,scool:0})}
 function setPlaying(v){document.querySelector('.stage').classList.toggle('playing',v)}
 function pause(){if(state!=='play')return;state='pause';setPlaying(false);$('pauseOv').hidden=false;$('pauseBtn').hidden=true;$('resumeBtn').focus()}
 function resume(){if(state!=='pause')return;state='play';setPlaying(true);$('pauseOv').hidden=true;$('pauseBtn').hidden=false;cv.focus()}
@@ -245,10 +285,20 @@ function levelUp(){lvl++;boss=null;phase='run';pw=[];lvlT=0;levelFreed=0;
   for(const o of obs)dust(o.x,o.y,4);obs=[];queue=LV[lvl].intro.slice();spawnT=2.2;
   score+=100;lives=Math.min(3,lives+1);sfx.level();
   banner={a:'Level '+(lvl+1),b:LV[lvl].name,c:'New friends to free: '+LV[lvl].newA.join(' '),l:3.5};herd.forEach(h=>{h.trick=.6;h.say='Yay!';h.sayT=1.5});pop(NX+40,GY-170,'+100 & bonus heart!','#ffd23f');
-  if(lvl===2){banner.c='NEW MOVE: jump, then ⬇ to SMASH DOWN!';banner.l=4.5;$('smashBtn').hidden=$('tSmash').hidden=false;pop(NX+40,GY-210,'New friends: '+LV[2].newA.join(' '),'#8af09a')}}
+  if(lvl===2){banner.c=isTouch?'NEW MOVE: jump, then tap SMASH!':'NEW MOVE: jump, then ⬇ to SMASH DOWN!';$('smashBtn').classList.add('new');$('tSmash').classList.add('new');banner.l=4.5;$('smashBtn').hidden=$('tSmash').hidden=false;pop(NX+40,GY-210,'New friends: '+LV[2].newA.join(' '),'#8af09a')}}
+let rollOn=null;
+function setRoll(on){if(on===rollOn)return;rollOn=on;$('chargeBtn').textContent=on?'🌀 Roll':'💥 Charge';$('tCharge').innerHTML=on?'🌀<small>Roll</small>':'💥<small>Charge</small>'}
+let lastHint='';
+function hints(){let need='';if(state==='play'&&!nz.roll){
+    for(const o of obs){if(o.done||o.gone||o.k==='fruit')continue;const d=o.x-(nz.x+60);if(d<-20||d>360)continue;
+      need=(o.k==='truck'||o.k==='cage')?(nz.cool<=0?'charge':''):(nz.ground?'jump':'');break}
+    if(!need&&boss&&boss.x<boss.tx+40&&nz.cool<=0&&nz.ground)need='charge'}
+  if(need===lastHint)return;lastHint=need;
+  for(const id of['jumpBtn','tJump'])$(id).classList.toggle('hint',need==='jump');
+  for(const id of['chargeBtn','tCharge'])$(id).classList.toggle('hint',need==='charge')}
 function startBoss(){const B=BOSSES[lvl];phase='boss';for(const o of obs)dust(o.x,o.y,4);obs=[];queue=[];
   const bw=B.w*B.sc;boss=Object.assign({},B,{max:B.hp,x:W+40,tx:W-40-bw,bw,hitT:0,atkT:3.2,thrown:0,atk2T:2.4,warn:0,jy:0,jvy:0,leap:false,waves:0});
-  sfx.boss();shake=10;banner={a:'BOSS!',b:B.name,c:lvl===0?'Press ➡ to ROLL into it! Jump what it throws.':'ROLL into it with ➡',l:3.4}}
+  sfx.boss();shake=10;banner={a:'BOSS!',b:B.name,c:isTouch?(lvl===0?'Tap ROLL to hit it! Jump what it throws.':'Tap ROLL to hit it!'):(lvl===0?'Press ➡ to ROLL into it! Jump what it throws.':'ROLL into it with ➡'),l:3.4};setRoll(true)}
 function hitBoss(){if(!boss)return;boss.hp--;boss.hitT=.5;shake=16;sfx.smash();score+=40;burst(boss.x+20,GY-80,['#fff','#ffd23f','#e2552d'],24);pop(boss.x+40,GY-170,'BAM!','#ffd23f');
   if(boss.hp<=0){const P=PRIZES[lvl];burst(boss.x+boss.bw/2,GY-90,['#e2552d','#ffd23f','#2f6fbf','#fff','#2f9e5a'],70);score+=200;
     outfits.push(P.k);phase='prize';prizeT=3.4;boss=null;obs=[];sfx.level();
@@ -261,7 +311,7 @@ function charge(){if(state!=='play'||nz.cool>0||phase==='prize')return;
   if(phase==='boss'){if(!boss||nz.roll||boss.x>boss.tx+40)return;nz.roll=1;nz.cool=1.3;sfx.roll();return}nz.charge=.55;nz.cool=1.1;sfx.trumpet()}
 
 function spawn(){
-  if(queue.length){const q=queue.shift();obs.push(make(q[0],{label:q[1]}));spawnT=2.2;return}
+  if(queue.length){const q=queue.shift();obs.push(make(q[0],{label:TL(q[1])}));spawnT=2.2;return}
   let r=Math.random(),k='rock';for(const [name,w] of LV[lvl].mix){if(r<w){k=name;break}r-=w}
   obs.push(make(k));
   spawnT=Math.max(Math.max(1.25,2-lvlT*.01)+Math.random()*.6,480/speed)}
@@ -272,7 +322,7 @@ function smashTruck(o){o.gone=true;score+=30;sfx.smash();pop(o.x+75,o.y-135,'+30
   burst(o.x+75,o.y-40,['#6b7a3a','#333','#c9c08a','#ff7b3a'],30);shake=14;herd.slice(0,6).forEach(h=>h.trick=.6);
   runners.push({x:o.x+120,y:o.y-40,vx:160,vy:-560,rot:0,skin:o.ppl[0],run:0},{x:o.x+50,y:o.y-60,vx:90,vy:-680,rot:0,skin:o.ppl[1],run:0})}
 function zap(o){o.gone=true;score+=15;burst(o.x+o.w/2,o.y-20,['#ffd23f','#fff','#8c8794'],14);pop(o.x+o.w/2,o.y-70,'+15','#ffd23f')}
-function smash(){if(state!=='play'||lvl<2||nz.ground||nz.slam||nz.roll||nz.scool>0)return;nz.slam=true;nz.vy=1800;tone(700,.25,'square',150,.1)}
+function smash(){if(state!=='play'||lvl<2||nz.ground||nz.slam||nz.roll||nz.scool>0)return;$('smashBtn').classList.remove('new');$('tSmash').classList.remove('new');nz.slam=true;nz.vy=1800;tone(700,.25,'square',150,.1)}
 function slamLand(){nz.slam=false;nz.scool=1.6;shake=20;sfx.smash();dust(nz.x-60,GY,10);dust(nz.x+60,GY,10);
   burst(nz.x+20,GY-10,['#ffd23f','#fff','#c8843f'],26);pop(nz.x+20,GY-150,'SMASH!','#ffd23f');
   for(const o of obs){if(o.gone||o.x>nz.x+230||o.x+o.w<nz.x-90)continue;
@@ -283,7 +333,7 @@ function collide(o){
   if(o.k==='fruit'){o.gone=true;score+=10;sfx.fruit();pop(o.x+17,o.y-40,'+10','#ffd23f');burst(o.x+17,o.y-17,['#ffd23f','#9bd45a'],10);return}
   if(o.k==='cage'){
     if(nz.charge>0||nz.slam)freeCage(o);
-    else if(!o.hint){o.hint=true;if(!hinted&&!o.label){hinted=true;pop(o.x+40,o.y-120,'Charge to free them!','#fff6e0')}}
+    else if(!o.hint){o.hint=true;if(!hinted&&!o.label){hinted=true;pop(o.x+40,o.y-120,isTouch?'Tap CHARGE to free them!':'Charge to free them!','#fff6e0')}}
     return}
   if(o.k==='truck'&&(nz.charge>0||nz.slam)){smashTruck(o);return}
   if(nz.slam&&o.k!=='tourist'){zap(o);return}
@@ -303,18 +353,19 @@ function update(dt){
   if(nz.roll===1){nz.x+=1400*dt;nz.ang+=dt*22;if(boss&&nz.x+70>=boss.x+10){nz.roll=2;hitBoss()}else if(nz.x>W-160)nz.roll=2}
   else if(nz.roll===2){nz.x-=700*dt;nz.ang-=dt*14;if(nz.x<=NX){nz.x=NX;nz.roll=0}}
   if(boss){boss.x+=(boss.tx-boss.x)*Math.min(1,dt*1.5);boss.hitT=Math.max(0,boss.hitT-dt);
-    if(boss.x<boss.tx+20&&(boss.atkT-=dt)<=0){const o=make(boss.proj);o.x=boss.x-30;o.extra=150+lvl*15;if(!boss.thrown&&lvl===0)o.label='JUMP ⬆';boss.thrown++;obs.push(o);
+    if(boss.x<boss.tx+20&&(boss.atkT-=dt)<=0){const o=make(boss.proj);o.x=boss.x-30;o.extra=150+lvl*15;if(!boss.thrown&&lvl===0)o.label=TL('JUMP ⬆');boss.thrown++;obs.push(o);
       boss.atkT=Math.max(1.8,3-lvl*.12-(1-boss.hp/boss.max)*.4)+Math.random()*.6}}
   if(boss&&boss.x<boss.tx+20){
     if(!boss.warn&&!boss.leap&&(boss.atk2T-=dt)<=0){boss.warn=.9;tone(90,.8,'sawtooth',60,.15);boss.atkT+=1}
     if(boss.warn>0&&(boss.warn-=dt)<=0){boss.warn=0;boss.leap=true;boss.jvy=-720}
     if(boss.leap){boss.jvy+=2200*dt;boss.jy+=boss.jvy*dt;
       if(boss.jy>=0&&boss.jvy>0){boss.jy=0;boss.leap=false;shake=22;sfx.smash();noise(.6,.3);dust(boss.x,GY,12);dust(boss.x+boss.bw,GY,8);
-        const n=lvl>=3?2:1;for(let k=0;k<n;k++){const o=make('wave');o.x=boss.x-40+k*190;o.extra=360+lvl*20;o.col=boss.col;if(!boss.waves&&lvl===0)o.label='Shockwave! JUMP ⬆';obs.push(o)}
+        const n=lvl>=3?2:1;for(let k=0;k<n;k++){const o=make('wave');o.x=boss.x-40+k*190;o.extra=360+lvl*20;o.col=boss.col;if(!boss.waves&&lvl===0)o.label=TL('Shockwave! JUMP ⬆');obs.push(o)}
         boss.waves++;boss.atk2T=Math.max(2.2,3.4-lvl*.15)+Math.random()*1.2}}}
   for(const p of pw){p.x+=700*dt;for(const o of obs){if(!o.gone&&DEF[o.k].bad&&o.k!=='tourist'&&o.x<p.x+30&&o.x+o.w>p.x-10)zap(o)}
     if(boss&&p.x>=boss.x){p.done=true;hitBoss()}}
   pw=pw.filter(p=>!p.done&&p.x<W+40);
+  if(phase!=='boss')setRoll(false);
   if(phase==='prize'&&(prizeT-=dt)<=0){if(lvl===LV.length-1){gameOver(true);return}phase='run';levelUp()}
   const Lx=nz.x-40,R=nz.x+(nz.charge>0?115:90),T=nz.y-100,B=nz.y-4;
   for(const o of obs){o.x-=dx;if(o.done||state!=='play')continue;
@@ -573,7 +624,7 @@ function draw(){
 let last=0;
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;
   if(state==='play')update(dt);else if(state!=='pause'){scroll+=90*dt;nz.run+=dt*.8;t+=dt;tick(dt)}
-  draw();requestAnimationFrame(loop)}
+  hints();draw();requestAnimationFrame(loop)}
 
 /* ---------- controls ---------- */
 const typing=e=>e.target&&e.target.tagName==='INPUT';
@@ -585,7 +636,6 @@ window.addEventListener('keydown',e=>{if(typing(e))return;const k=e.key;
   if(k==='ArrowRight')charge();
   if(k==='ArrowDown'||k==='s'||k==='S')smash()});
 window.addEventListener('keyup',e=>{if(typing(e))return;if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')release()});
-const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 let sw=null;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();
   if(e.pointerType==='touch'){const rc=cv.getBoundingClientRect();sw={x:e.clientX,y:e.clientY,id:e.pointerId};
