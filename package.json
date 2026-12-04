@@ -1,0 +1,9 @@
+{
+  "name": "nzou-savanna-stampede",
+  "private": true,
+  "type": "module",
+  "description": "Nzou's Savanna Stampede: a single-file HTML game with a shared leaderboard on Netlify.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

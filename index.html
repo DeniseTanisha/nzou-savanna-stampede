@@ -48,6 +48,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 .board{list-style:none;margin:0;padding:0;width:min(380px,100%);font-weight:800;font-size:clamp(14px,2vw,17px)}
 .board li{display:flex;justify-content:space-between;gap:12px;padding:5px 12px;border-radius:10px}
 .board li:nth-child(odd){background:rgba(255,246,224,.1)}
+.board li.head{background:none!important;justify-content:center;color:var(--gold);font-size:.85em;padding:2px 12px}
 .board li.me{background:var(--gold);color:#2a1608}
 .board li span:last-child{white-space:nowrap}
 #nameForm{display:flex;flex-direction:column;gap:10px;align-items:center;font-weight:800;width:min(420px,100%)}
@@ -178,7 +179,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
       <h2 id="overTitle">The herd salutes you!</h2>
       <p class="big" id="finalScore">0</p>
       <p id="finalInfo"></p>
-      <form id="nameForm" hidden><label for="nameIn">🎉 New high score! Type your name:</label><div class="namebox"><input id="nameIn" maxlength="14" autocomplete="off" placeholder="Your name" enterkeyhint="done"><button class="btn" type="submit">Save</button></div></form>
+      <form id="nameForm" hidden><label for="nameIn">🎉 New high score! Type a nickname:</label><div class="namebox"><input id="nameIn" maxlength="14" autocomplete="off" placeholder="Nickname (everyone can see it)" enterkeyhint="done"><button class="btn" type="submit">Save</button></div></form>
       <ol class="board" id="board"></ol>
       <button class="btn" id="againBtn">Play again</button>
     </div>
@@ -242,9 +243,16 @@ if(!Array.isArray(board))board=[];
 board=board.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)).slice(0,5);
 const best=()=>board.length?board[0].s:0;
 function saveBoard(){try{localStorage.setItem('nzouBoard',JSON.stringify(board))}catch(e){}}
-function renderBoard(el,hi){el.textContent='';
-  if(!board.length){const li=document.createElement('li');li.textContent='No scores yet. Be the first!';el.appendChild(li);return}
-  board.forEach((r,i)=>{const li=document.createElement('li');if(i===hi)li.className='me';
+const API='/api/scores';let world=null,boardHi=-1,boardNote='';
+function api(method,body){const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+  return fetch(API,{method,cache:'no-store',signal:c.signal,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+    .then(r=>{clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(j=>{if(!j||!Array.isArray(j.top))throw new Error('bad');world=j.top.filter(r=>r&&typeof r.n==='string'&&Number.isFinite(r.s)).slice(0,10);return j})}
+function loadWorld(){return api('GET').catch(()=>null)}
+function renderBoard(el,hi){el.textContent='';const list=world||board;
+  const head=document.createElement('li');head.className='head';head.textContent=boardNote||(world?'🌍 Everyone\'s top 10':'📱 Top scores on this device');el.appendChild(head);
+  if(!list.length){const li=document.createElement('li');li.textContent='No scores yet. Be the first!';el.appendChild(li);return}
+  list.forEach((r,i)=>{const li=document.createElement('li');if(i===hi)li.className='me';
     const a=document.createElement('span'),b=document.createElement('span');
     a.textContent=(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+r.n;b.textContent=r.s+' • Lv '+r.lv;li.append(a,b);el.appendChild(li)})}
 
@@ -300,12 +308,13 @@ function pause(){if(state!=='play')return;state='pause';setPlaying(false);$('pau
 function resume(){if(state!=='pause')return;state='play';setPlaying(true);$('pauseOv').hidden=true;$('pauseBtn').hidden=false;cv.focus()}
 function quit(){state='start';setPlaying(false);reset();$('pauseOv').hidden=true;$('pauseBtn').hidden=true;startOv.hidden=false;$('startBtn').focus()}
 function start(){initAudio();reset();state='play';setPlaying(true);startOv.hidden=overOv.hidden=boardOv.hidden=$('pauseOv').hidden=true;$('pauseBtn').hidden=false;sfx.trumpet();banner={a:'Level 1',b:LV[0].name,c:'Save the '+LV[0].newA.join(' '),l:3};cv.focus()}
-function gameOver(win){state='over';setPlaying(false);$('pauseBtn').hidden=true;if(win)score+=500;score=Math.floor(score);
+function gameOver(win){boardHi=-1;boardNote='';state='over';setPlaying(false);$('pauseBtn').hidden=true;if(win)score+=500;score=Math.floor(score);
   $('overTitle').textContent=win?'You saved the savanna! 👑':'The herd salutes you!';
   $('finalScore').textContent=score+' points';
   $('finalInfo').textContent='Reached level '+(lvl+1)+' • '+freed+' animal'+(freed===1?'':'s')+' freed'+(outfits.length?' • Outfits: '+outfits.map(k=>PRIZES.find(p=>p.k===k).n.slice(-2)).join(' '):'');
-  const qualifies=score>0&&(board.length<5||score>board[board.length-1].s);
+  const worldQ=!!world&&(world.length<10||score>world[world.length-1].s),qualifies=score>0&&(board.length<5||score>board[board.length-1].s||worldQ);
   $('nameForm').hidden=!qualifies;renderBoard($('board'),-1);
+  loadWorld().then(()=>{if(state==='over')renderBoard($('board'),boardHi)});
   (win?sfx.level:sfx.over)();setTimeout(()=>{overOv.hidden=false;(qualifies?$('nameIn'):$('againBtn')).focus()},600)}
 function levelUp(){lvl++;boss=null;phase='run';pw=[];lvlT=0;levelFreed=0;
   for(const o of obs)dust(o.x,o.y,4);obs=[];queue=LV[lvl].intro.slice();spawnT=2.2;
@@ -724,12 +733,14 @@ $('startBtn').addEventListener('click',start);
 $('pauseBtn').addEventListener('click',pause);$('resumeBtn').addEventListener('click',resume);$('quitBtn').addEventListener('click',quit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('againBtn').addEventListener('click',start);
-$('boardBtn').addEventListener('click',()=>{renderBoard($('board2'),-1);startOv.hidden=true;boardOv.hidden=false;$('backBtn').focus()});
+$('boardBtn').addEventListener('click',()=>{boardNote='';renderBoard($('board2'),-1);loadWorld().then(()=>renderBoard($('board2'),-1));startOv.hidden=true;boardOv.hidden=false;$('backBtn').focus()});
 $('backBtn').addEventListener('click',()=>{boardOv.hidden=true;startOv.hidden=false;$('startBtn').focus()});
 $('nameForm').addEventListener('submit',e=>{e.preventDefault();
   const n=($('nameIn').value.trim()||'Nzou fan').slice(0,14),entry={n,s:score,lv:lvl+1};
   board.push(entry);board.sort((a,b)=>b.s-a.s);board=board.slice(0,5);saveBoard();
-  $('nameForm').hidden=true;renderBoard($('board'),board.indexOf(entry));$('againBtn').focus()});
+  $('nameForm').hidden=true;boardNote='⏳ Saving to the world leaderboard...';boardHi=world?-1:board.indexOf(entry);renderBoard($('board'),boardHi);$('againBtn').focus();
+  api('POST',entry).then(j=>{boardHi=j.rank&&j.rank<=10?j.rank-1:-1;boardNote=j.rank?'🌍 Saved! You are #'+j.rank+' in the world':'🌍 Saved!';renderBoard($('board'),boardHi)})
+    .catch(()=>{world=null;boardHi=board.indexOf(entry);boardNote='📱 Saved on this device (online board not reachable)';renderBoard($('board'),boardHi)})});
 
 function icon(id,o,sc){const c=$(id);if(!c)return;const prev=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(sc,0,0,sc,0,0);
   if(o.k!=='fruit'){ctx.fillStyle='#c8843f';ctx.fillRect(0,o.y-2,c.width/sc,60)}drawThing(o);ctx=prev}
@@ -737,6 +748,7 @@ function legend(){icon('lgRock',{k:'rock',w:60,h:44,x:32,y:76},1.6);icon('lgSnak
   icon('lgTruck',{k:'truck',w:150,h:88,x:12,y:118,ppl:['#8d5524','#e0ac69']},1.15);
   icon('lgTour',{k:'tourist',w:150,h:82,x:12,y:120,ppl:['#e0ac69','#8d5524']},1.15);icon('lgCage',{k:'cage',w:84,h:84,a:'🦓',x:41,y:108},1.2);icon('lgFruit',{k:'fruit',w:34,h:34,x:33,y:40,v:0},2)}
 legend();if(document.fonts)document.fonts.ready.then(legend);
+loadWorld();
 reset();requestAnimationFrame(loop);
 }
 </script>

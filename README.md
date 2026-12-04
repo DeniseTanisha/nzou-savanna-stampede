@@ -29,6 +29,10 @@ On a phone or tablet, use the big buttons under the game.
 
 Each level brings new animals to rescue, a bigger boss to beat, and a new outfit for Nzou: a crown 👑, a beaded necklace 📿, sunglasses 😎, a funky hairdo 💇, a flower 🌺 and a hero cape 🦸.
 
+## Shared leaderboard 🏆
+
+Everyone who plays on the Netlify link shares one **Top 10**. Scores are saved by a small Netlify Function (`netlify/functions/scores.mjs`) using Netlify Blobs storage. If the online board can't be reached, the game keeps scores on your own device instead. Names are public, so use a nickname.
+
 ## About
 
 Made by Denise Stubbs at the Keystone AI Game Hackathon, built with Claude. The whole game is a single `index.html` file, and all the pictures and sounds are made with code.
