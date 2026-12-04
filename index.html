@@ -58,15 +58,39 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 .pad button:active{transform:translateY(3px);box-shadow:none}
 #pauseBtn{position:absolute;left:12px;bottom:12px;width:48px;height:48px;border-radius:50%;border:3px solid var(--gold);background:rgba(42,22,8,.7);color:#fff6e0;font-size:20px;cursor:pointer;z-index:2}
 #pauseBtn[hidden]{display:none}#pauseBtn:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.stage,.pad,.tpad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad{touch-action:none}.pad button,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.turn{display:none;text-align:center;font-weight:800;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--gold);color:#2a1608}
+.tpad{display:none;position:absolute;inset:0;pointer-events:none;z-index:1}
+.tpad button{pointer-events:auto;position:absolute;bottom:4%;width:clamp(64px,15%,110px);aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,246,224,.85);color:#fff;font:26px/1 'Lilita One',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tpad small{font-size:12px;letter-spacing:.02em}
+.tpad button:active,.tpad button.on{transform:scale(.92);filter:brightness(1.2)}
+.tpad button[hidden]{display:none}
+#tJump{left:3%;background:rgba(47,111,191,.72)}
+#tCharge{right:3%;background:rgba(226,85,45,.75)}
+#tSmash{right:3%;bottom:calc(8% + clamp(64px,15%,110px));background:rgba(122,63,176,.75)}
+@media (pointer:coarse){.pad button{min-height:84px;font-size:24px}.pad{gap:10px}}
+@media (pointer:coarse) and (orientation:portrait){.turn{display:block}}
+@media (max-height:520px){.legend{display:none}}
+@media (max-width:600px){#startKeys{display:none}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  .beads,.pad,.tip,.turn{display:none}
+  .wrap{padding:6px;max-width:none}
+  .stage{width:auto;height:calc(100vh - 24px);height:calc(100dvh - 24px);margin:0 auto;box-shadow:0 0 0 3px #2a1608,0 0 0 6px var(--gold)}
+  .stage.playing .tpad{display:block}
+  #pauseBtn{left:50%;bottom:5%;transform:translateX(-50%);width:44px;height:44px}
+  .ov p{font-size:13px}.ov h1{font-size:clamp(24px,7vh,40px)}
+}
 .tip{text-align:center;margin:14px 0 0;font-weight:700;font-size:14px;opacity:.8}
 </style>
 <div class="beads"></div>
 <div class="wrap">
+  <p class="turn">📱 Tip: turn your phone sideways for a bigger game!</p>
   <div class="stage">
     <canvas id="game" tabindex="0" aria-label="Nzou's Savanna Stampede game"></canvas>
     <div class="ov" id="startOv">
       <h1>Nzou's Savanna Stampede</h1>
-      <p>How to play: jump rocks, snakes and tourists (hold jump to go higher). CHARGE ➡ to smash poacher trucks and free animals. Beat each level's boss by ROLLING into it, and win Nzou a new outfit!</p>
+      <p id="howTo">How to play: jump rocks, snakes and tourists (hold jump to go higher). CHARGE ➡ to smash poacher trucks and free animals. Beat each level's boss by ROLLING into it, and win Nzou a new outfit!</p>
       <div class="legend">
         <figure><canvas id="lgRock" width="200" height="140"></canvas><figcaption><b>Jump</b> rocks</figcaption></figure>
         <figure><canvas id="lgSnake" width="200" height="140"></canvas><figcaption><b>Jump</b> snakes</figcaption></figure>
@@ -76,14 +100,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
         <figure><canvas id="lgFruit" width="200" height="140"></canvas><figcaption><b>Grab</b> fruit</figcaption></figure>
       </div>
       <div class="row"><button class="btn" id="startBtn">Start</button><button class="btn alt" id="boardBtn">🏆 Leaderboard</button></div>
-      <p class="keys">Space or ⬆ Up arrow = jump &nbsp;•&nbsp; ➡ Right arrow = charge &nbsp;•&nbsp; ⬇ Down = smash (from level 3) &nbsp;•&nbsp; P = pause</p>
+      <p class="keys" id="startKeys">Space or ⬆ Up arrow = jump &nbsp;•&nbsp; ➡ Right arrow = charge &nbsp;•&nbsp; ⬇ Down = smash (from level 3) &nbsp;•&nbsp; P = pause</p>
+    </div>
+    <div class="tpad" id="tpad" aria-hidden="true">
+      <button id="tJump" tabindex="-1">⬆<small>Jump</small></button>
+      <button id="tSmash" tabindex="-1" hidden>⬇<small>Smash</small></button>
+      <button id="tCharge" tabindex="-1">💥<small>Charge</small></button>
     </div>
     <button id="pauseBtn" aria-label="Pause" hidden>⏸</button>
     <div class="ov" id="pauseOv" hidden>
       <h2>Paused</h2>
       <p>Nzou is taking a quick mud bath. 🐘</p>
       <div class="row"><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="quitBtn">Quit to start</button></div>
-      <p class="keys">Press P or Esc to resume</p>
+      <p class="keys" id="pauseKeys">Press P or Esc to resume</p>
     </div>
     <div class="ov" id="boardOv" hidden>
       <h2>🏆 Top Herders</h2>
@@ -104,7 +133,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
     <button id="chargeBtn" aria-label="Charge">Charge! 💥</button>
     <button id="smashBtn" aria-label="Smash down" hidden>⬇ Smash</button>
   </div>
-  <p class="tip">Click inside the game first, then use your keyboard, or tap the big buttons. Tap jump for a hop, hold it for a big leap.</p>
+  <p class="tip" id="tip">Click inside the game first, then use your keyboard, or tap the big buttons. Tap jump for a hop, hold it for a big leap.</p>
 </div>
 
 <script>
@@ -199,12 +228,13 @@ function make(k,extra){const o=Object.assign({k,x:W+40,y:GY,v:lvl},DEF[k],extra|
 
 /* ---------- game flow ---------- */
 function reset(){t=0;lvl=0;lvlT=0;speed=270;score=0;lives=3;freed=0;levelFreed=0;obs=[];parts=[];texts=[];runners=[];herd=[];hist=[];spawnT=1.3;shake=0;banner=null;hinted=false;
-  chatT=3;flash=0;phase='run';boss=null;outfits=[];prizeT=0;pw=[];$('smashBtn').hidden=true;queue=LV[0].intro.slice();Object.assign(nz,{x:NX,y:GY,vy:0,ground:true,charge:0,cool:0,hurt:0,roll:0,ang:0,slam:false,scool:0})}
-function pause(){if(state!=='play')return;state='pause';$('pauseOv').hidden=false;$('pauseBtn').hidden=true;$('resumeBtn').focus()}
-function resume(){if(state!=='pause')return;state='play';$('pauseOv').hidden=true;$('pauseBtn').hidden=false;cv.focus()}
-function quit(){state='start';reset();$('pauseOv').hidden=true;$('pauseBtn').hidden=true;startOv.hidden=false;$('startBtn').focus()}
-function start(){initAudio();reset();state='play';startOv.hidden=overOv.hidden=boardOv.hidden=$('pauseOv').hidden=true;$('pauseBtn').hidden=false;sfx.trumpet();banner={a:'Level 1',b:LV[0].name,c:'Save the '+LV[0].newA.join(' '),l:3};cv.focus()}
-function gameOver(win){state='over';$('pauseBtn').hidden=true;if(win)score+=500;score=Math.floor(score);
+  chatT=3;flash=0;phase='run';boss=null;outfits=[];prizeT=0;pw=[];$('smashBtn').hidden=$('tSmash').hidden=true;queue=LV[0].intro.slice();Object.assign(nz,{x:NX,y:GY,vy:0,ground:true,charge:0,cool:0,hurt:0,roll:0,ang:0,slam:false,scool:0})}
+function setPlaying(v){document.querySelector('.stage').classList.toggle('playing',v)}
+function pause(){if(state!=='play')return;state='pause';setPlaying(false);$('pauseOv').hidden=false;$('pauseBtn').hidden=true;$('resumeBtn').focus()}
+function resume(){if(state!=='pause')return;state='play';setPlaying(true);$('pauseOv').hidden=true;$('pauseBtn').hidden=false;cv.focus()}
+function quit(){state='start';setPlaying(false);reset();$('pauseOv').hidden=true;$('pauseBtn').hidden=true;startOv.hidden=false;$('startBtn').focus()}
+function start(){initAudio();reset();state='play';setPlaying(true);startOv.hidden=overOv.hidden=boardOv.hidden=$('pauseOv').hidden=true;$('pauseBtn').hidden=false;sfx.trumpet();banner={a:'Level 1',b:LV[0].name,c:'Save the '+LV[0].newA.join(' '),l:3};cv.focus()}
+function gameOver(win){state='over';setPlaying(false);$('pauseBtn').hidden=true;if(win)score+=500;score=Math.floor(score);
   $('overTitle').textContent=win?'You saved the savanna! 👑':'The herd salutes you!';
   $('finalScore').textContent=score+' points';
   $('finalInfo').textContent='Reached level '+(lvl+1)+' • '+freed+' animal'+(freed===1?'':'s')+' freed'+(outfits.length?' • Outfits: '+outfits.map(k=>PRIZES.find(p=>p.k===k).n.slice(-2)).join(' '):'');
@@ -215,7 +245,7 @@ function levelUp(){lvl++;boss=null;phase='run';pw=[];lvlT=0;levelFreed=0;
   for(const o of obs)dust(o.x,o.y,4);obs=[];queue=LV[lvl].intro.slice();spawnT=2.2;
   score+=100;lives=Math.min(3,lives+1);sfx.level();
   banner={a:'Level '+(lvl+1),b:LV[lvl].name,c:'New friends to free: '+LV[lvl].newA.join(' '),l:3.5};herd.forEach(h=>{h.trick=.6;h.say='Yay!';h.sayT=1.5});pop(NX+40,GY-170,'+100 & bonus heart!','#ffd23f');
-  if(lvl===2){banner.c='NEW MOVE: jump, then ⬇ to SMASH DOWN!';banner.l=4.5;$('smashBtn').hidden=false;pop(NX+40,GY-210,'New friends: '+LV[2].newA.join(' '),'#8af09a')}}
+  if(lvl===2){banner.c='NEW MOVE: jump, then ⬇ to SMASH DOWN!';banner.l=4.5;$('smashBtn').hidden=$('tSmash').hidden=false;pop(NX+40,GY-210,'New friends: '+LV[2].newA.join(' '),'#8af09a')}}
 function startBoss(){const B=BOSSES[lvl];phase='boss';for(const o of obs)dust(o.x,o.y,4);obs=[];queue=[];
   const bw=B.w*B.sc;boss=Object.assign({},B,{max:B.hp,x:W+40,tx:W-40-bw,bw,hitT:0,atkT:3.2,thrown:0,atk2T:2.4,warn:0,jy:0,jvy:0,leap:false,waves:0});
   sfx.boss();shake=10;banner={a:'BOSS!',b:B.name,c:lvl===0?'Press ➡ to ROLL into it! Jump what it throws.':'ROLL into it with ➡',l:3.4}}
@@ -555,11 +585,22 @@ window.addEventListener('keydown',e=>{if(typing(e))return;const k=e.key;
   if(k==='ArrowRight')charge();
   if(k==='ArrowDown'||k==='s'||k==='S')smash()});
 window.addEventListener('keyup',e=>{if(typing(e))return;if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')release()});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();jump()});
-['pointerup','pointercancel','pointerleave'].forEach(n=>{cv.addEventListener(n,release);$('jumpBtn').addEventListener(n,release)});
-$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-$('chargeBtn').addEventListener('pointerdown',e=>{e.preventDefault();charge()});
-$('smashBtn').addEventListener('pointerdown',e=>{e.preventDefault();smash()});
+const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+let sw=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.focus();
+  if(e.pointerType==='touch'){const rc=cv.getBoundingClientRect();sw={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if(e.clientX-rc.left>rc.width*.6)charge();else jump()}
+  else jump()});
+cv.addEventListener('pointermove',e=>{if(sw&&e.pointerId===sw.id&&e.clientY-sw.y>40){sw=null;smash()}});
+cv.addEventListener('pointerup',()=>{sw=null});
+function hold(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');initAudio();down()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>{el.classList.remove('on');if(up)up()}))}
+hold($('tJump'),jump,release);hold($('tCharge'),charge);hold($('tSmash'),smash);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.stage,.pad'))e.preventDefault()});
+if(isTouch){$('startKeys').textContent='Tip: tap the left of the game to jump, the right to charge, swipe down to smash.';
+  $('pauseKeys').textContent='Tap Resume when you are ready';$('tip').textContent='Hold Jump for a big leap. Turn your phone sideways for the biggest game!'}
+['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,release));
+hold($('jumpBtn'),jump,release);hold($('chargeBtn'),charge);hold($('smashBtn'),smash);
 $('startBtn').addEventListener('click',start);
 $('pauseBtn').addEventListener('click',pause);$('resumeBtn').addEventListener('click',resume);$('quitBtn').addEventListener('click',quit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
