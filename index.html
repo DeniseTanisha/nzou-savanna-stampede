@@ -109,6 +109,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
   #nameIn{width:100%}
 }
 @media (pointer:coarse) and (orientation:landscape){.legend{grid-template-columns:repeat(6,minmax(0,1fr));width:min(760px,100%)}.ctrls{width:min(760px,100%);grid-template-columns:1fr 1fr}.ctrls .hintline{grid-column:1/-1}#startOv .row{width:min(520px,100%)}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  #overOv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t b" "s b" "i b" "f b" "a b";align-content:center;align-items:center;column-gap:28px;row-gap:8px;padding:22px 28px 14px}
+  #overOv[hidden]{display:none}
+  #overOv h2{grid-area:t;font-size:clamp(24px,7vh,34px)}
+  #overOv .big{grid-area:s;font-size:clamp(24px,8vh,34px)}
+  #finalInfo{grid-area:i;font-size:14px}
+  #nameForm{grid-area:f;gap:6px}#nameForm label{flex-basis:100%;font-size:14px}#nameIn{flex:1;width:auto;min-width:0}#nameForm .btn{min-height:44px;padding:10px 18px;font-size:18px}
+  #overOv .board{grid-area:b;width:100%;font-size:15px}
+  #againBtn{grid-area:a;justify-self:center;min-height:48px}
+  #boardOv{gap:10px}#boardOv .board li{padding:4px 12px}
+}
 @media (pointer:coarse) and (orientation:portrait){.wrap{padding:10px 8px 20px}.stage{border-radius:12px;box-shadow:0 0 0 3px #2a1608,0 0 0 6px var(--gold)}.pad{margin-top:16px}#pauseBtn{width:38px;height:38px;font-size:15px;left:8px;bottom:8px;border-width:2px}.pad button{min-height:96px;font-size:22px;border-radius:20px}}
 .tip{text-align:center;margin:14px 0 0;font-weight:700;font-size:14px;opacity:.8}
 </style>
